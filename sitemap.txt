@@ -1,3 +1,4 @@
+https://heiok.com/Graphics-Card-PCIe-Interface-Key-Test-Points-and-Ground-Resistance-Reference.html
 https://heiok.com/Intel-10th-Gen-Single-CPU-Power-On-Sequence-BGA1526-19792-1.html
 https://heiok.com/Intel-10th-Gen-Single-CPU-Power-On-Sequence-BGA1526-NM-D291.html
 https://heiok.com/Intel-8th-9th-Gen-Single-CPU-Power-On-Sequence-BGA1528.html
@@ -230,6 +231,9 @@ https://heiok.com/tags/BGA1528/
 https://heiok.com/tags/BGA1526/
 https://heiok.com/tags/Wistron-19792-1/
 https://heiok.com/tags/NM-D291/
+https://heiok.com/tags/Graphics-Card/
+https://heiok.com/tags/PCIe/
+https://heiok.com/tags/GPU/
 https://heiok.com/categories/Software/
 https://heiok.com/categories/Hardware/
 https://heiok.com/categories/Q-A/
