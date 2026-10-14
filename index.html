@@ -124,7 +124,7 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">73</span>
+          <span class="site-state-item-count">74</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -135,7 +135,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">158</span>
+        <span class="site-state-item-count">162</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -152,6 +152,201 @@
     </div>
 
     <div class="main-inner index posts-expand">
+
+    
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
+    <link itemprop="mainEntityOfPage" href="https://heiok.com/Windows-Home-Remote-Desktop-Configuration-and-Upgrade-to-Pro-Edition-Record.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="heiok.com">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="网络蝙蝠侠部落">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="undefined | 网络蝙蝠侠部落">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          <a href="/Windows-Home-Remote-Desktop-Configuration-and-Upgrade-to-Pro-Edition-Record.html" class="post-title-link" itemprop="url">Windows家庭版远程桌面故障排查与升级专业版记录</a>
+        </h2>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+      
+
+      <time title="创建时间：2026-10-14 15:11:15 / 修改时间：15:14:15" itemprop="dateCreated datePublished" datetime="2026-10-14T15:11:15+08:00">2026-10-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Software/" itemprop="url" rel="index"><span itemprop="name">软件</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+          <h2 id="一、目标与环境"><a href="#一、目标与环境" class="headerlink" title="一、目标与环境"></a>一、目标与环境</h2><p>最初目标是让 Windows 家庭版电脑能够被其他电脑通过微软自带的远程桌面客户端 <code>mstsc.exe</code> 远程控制。</p>
+<p>由于 Windows 家庭版默认不支持作为微软原生 RDP 主机，最初尝试使用 RDP Wrapper 启用远程桌面服务。Windows 11 家庭版测试成功，但 Windows 10 家庭版出现登录失败，最终通过升级专业版、卸载 RDP Wrapper 并调整组策略，解决了双向远程桌面连接问题。</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>系统及配置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Windows 11 测试电脑</td>
+<td>Windows 11 家庭版 25H2</td>
+</tr>
+<tr>
+<td>Windows 11 OS 内部版本</td>
+<td><code>26200.9457</code></td>
+</tr>
+<tr>
+<td>Windows 10 故障电脑</td>
+<td>Windows 10 家庭版 21H2</td>
+</tr>
+<tr>
+<td>Windows 10 原始内部版本</td>
+<td><code>19044.1706</code></td>
+</tr>
+<tr>
+<td>本地账户</td>
+<td><code>user</code></td>
+</tr>
+<tr>
+<td>台式机名称</td>
+<td><code>DESKTOP-D0MCMUN</code></td>
+</tr>
+<tr>
+<td>笔记本名称</td>
+<td><code>DESKTOP-3T9PQUL</code></td>
+</tr>
+<tr>
+<td>远程桌面客户端</td>
+<td>Windows 自带的 <code>mstsc.exe</code></td>
+</tr>
+</tbody></table>
+<h2 id="二、RDP-Wrapper-测试"><a href="#二、RDP-Wrapper-测试" class="headerlink" title="二、RDP Wrapper 测试"></a>二、RDP Wrapper 测试</h2><h3 id="1-Windows-11-家庭版测试成功"><a href="#1-Windows-11-家庭版测试成功" class="headerlink" title="1. Windows 11 家庭版测试成功"></a>1. Windows 11 家庭版测试成功</h3><p>在 Windows 11 家庭版 25H2（OS 内部版本 <code>26200.9457</code>）上安装 RDP Wrapper，并完成相应配置后，远程桌面可以正常使用。</p>
+<p>这表明 RDP Wrapper 在该测试环境中能够工作，但不代表它兼容所有 Windows 版本或后续系统更新。</p>
+<h3 id="2-Windows-10-家庭版出现登录失败"><a href="#2-Windows-10-家庭版出现登录失败" class="headerlink" title="2. Windows 10 家庭版出现登录失败"></a>2. Windows 10 家庭版出现登录失败</h3><p>在 Windows 10 家庭版 21H2（OS 内部版本 <code>19044.1706</code>）上安装 RDP Wrapper 后，出现以下情况：</p>
+<ul>
+<li><code>TermService</code> 服务可以运行。</li>
+<li>远程桌面连接可以到达用户名和密码输入界面。</li>
+<li>输入正确的用户名和密码后，仍然提示登录没有成功。</li>
+<li>重新设置本地账户密码后，问题依旧。</li>
+<li>本地账户 <code>user</code> 已启用，属于本地 <code>Administrators</code> 组。</li>
+</ul>
+<h3 id="3-检查-Windows-安全日志"><a href="#3-检查-Windows-安全日志" class="headerlink" title="3. 检查 Windows 安全日志"></a>3. 检查 Windows 安全日志</h3><p>发现多条安全事件 ID <code>4625</code>，相关信息如下：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">Logon Type: 3</span><br><span class="line">Status: 0xC000006D</span><br><span class="line">SubStatus: 0xC0000064</span><br><span class="line">Target Account: user</span><br><span class="line">Source Workstation: DESKTOP-D0MCMUN</span><br><span class="line">Source IP: 192.168.1.57</span><br></pre></td></tr></table></figure>
+
+<p>其中，<code>0xC0000064</code> 表示该次网络登录请求中的用户名未被识别。</p>
+<p>但该事件的登录类型为 <code>3</code>，属于网络登录，不能仅凭此记录认定它就是 RDP 交互式登录失败的直接原因。</p>
+<h3 id="4-RDP-Wrapper-阶段的结论"><a href="#4-RDP-Wrapper-阶段的结论" class="headerlink" title="4. RDP Wrapper 阶段的结论"></a>4. RDP Wrapper 阶段的结论</h3><ul>
+<li>Windows 11 家庭版 25H2：RDP Wrapper 测试成功。</li>
+<li>Windows 10 家庭版 21H2：RDP Wrapper 登录持续失败。</li>
+<li>账户存在、已启用且属于本地管理员组，重新设置密码后仍未解决。</li>
+</ul>
+<p>因此，不能认定 RDP Wrapper 在所有家庭版系统上都不可用。不同系统版本、系统更新及身份验证配置都可能影响实际运行结果。</p>
+<h2 id="三、Windows-10-家庭版升级专业版"><a href="#三、Windows-10-家庭版升级专业版" class="headerlink" title="三、Windows 10 家庭版升级专业版"></a>三、Windows 10 家庭版升级专业版</h2><p>由于希望稳定使用微软原生远程桌面，决定将 Windows 10 家庭版升级为专业版。（不升级专业版，给家庭版添加组策略应该也可行。）</p>
+<h3 id="1-使用专业版通用安装密钥"><a href="#1-使用专业版通用安装密钥" class="headerlink" title="1. 使用专业版通用安装密钥"></a>1. 使用专业版通用安装密钥</h3><p>尝试使用 Windows 专业版通用安装密钥进行版本切换。</p>
+<p>升级过程中出现错误：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">0x80010105</span><br></pre></td></tr></table></figure>
+
+<p>经过后续 断网 处理，最终完成专业版升级。</p>
+<p>需要注意：通用安装密钥主要用于符合条件的 Windows 版本切换，本身不提供激活授权。</p>
+<h3 id="2-卸载-RDP-Wrapper"><a href="#2-卸载-RDP-Wrapper" class="headerlink" title="2. 卸载 RDP Wrapper"></a>2. 卸载 RDP Wrapper</h3><p>升级专业版后，卸载 RDP Wrapper，改用 Windows 自带的远程桌面服务。</p>
+<p>此后不再依赖 RDP Wrapper 对特定 Windows 版本的兼容情况。</p>
+<h2 id="四、专业版原生-RDP-登录故障排查"><a href="#四、专业版原生-RDP-登录故障排查" class="headerlink" title="四、专业版原生 RDP 登录故障排查"></a>四、专业版原生 RDP 登录故障排查</h2><p>升级专业版并切换到原生 RDP 后，最初仍然存在登录问题。</p>
+<p>虽然远程连接能够出现凭据输入界面，但保存的用户名和密码未能顺利完成登录。</p>
+<p>最终，通过调整客户端和服务端的组策略，实现了台式机与笔记本之间的双向远程桌面连接。</p>
+<h3 id="1-客户端：允许分配保存的凭据用于仅-NTLM-服务器身份验证"><a href="#1-客户端：允许分配保存的凭据用于仅-NTLM-服务器身份验证" class="headerlink" title="1. 客户端：允许分配保存的凭据用于仅 NTLM 服务器身份验证"></a>1. 客户端：允许分配保存的凭据用于仅 NTLM 服务器身份验证</h3><p>打开本地组策略编辑器 <code>gpedit.msc</code>，进入：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">计算机配置</span><br><span class="line">└─ 管理模板</span><br><span class="line">   └─ 系统</span><br><span class="line">      └─ 凭据分配</span><br></pre></td></tr></table></figure>
+
+<p>找到：</p>
+<p><strong>允许分配保存的凭据用于仅 NTLM 服务器身份验证</strong></p>
+<p>设置步骤：</p>
+<ol>
+<li><p>将策略设置为“已启用”。</p>
+</li>
+<li><p>在允许分配的服务器列表中添加：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">TERMSRV/*</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>单击“确定”。</p>
+</li>
+<li><p>以管理员身份打开 CMD，执行：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">gpupdate /force</span><br></pre></td></tr></table></figure></li>
+</ol>
+<p>该策略用于控制符合条件的 NTLM 身份验证场景中保存凭据的使用。</p>
+<p><code>TERMSRV/*</code> 匹配范围较广。如果只连接固定设备，建议将范围限制到具体的目标主机名或 IP，例如：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">TERMSRV/192.168.1.100</span><br></pre></td></tr></table></figure>
+
+<p>其中的 IP 地址需要替换为实际远程主机地址。</p>
+<h3 id="2-服务端：调整本地账户的共享和安全模型"><a href="#2-服务端：调整本地账户的共享和安全模型" class="headerlink" title="2. 服务端：调整本地账户的共享和安全模型"></a>2. 服务端：调整本地账户的共享和安全模型</h3><p>在被远程控制的电脑上打开 <code>gpedit.msc</code>，进入：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">计算机配置</span><br><span class="line">└─ Windows 设置</span><br><span class="line">   └─ 安全设置</span><br><span class="line">      └─ 本地策略</span><br><span class="line">         └─ 安全选项</span><br></pre></td></tr></table></figure>
+
+<p>找到：</p>
+<p><strong>网络访问：本地账户的共享和安全模型</strong></p>
+<p>设置为：</p>
+<p><strong>经典 - 对本地用户进行身份验证，不改变其本来身份</strong></p>
+<p>该策略会影响本地账户的网络身份验证方式，但不会自动授予 RDP 登录权限，也不会绕过密码验证。</p>
+<h3 id="3-服务端：调整-RDP-安全层"><a href="#3-服务端：调整-RDP-安全层" class="headerlink" title="3. 服务端：调整 RDP 安全层"></a>3. 服务端：调整 RDP 安全层</h3><p>打开：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">计算机配置</span><br><span class="line">└─ 管理模板</span><br><span class="line">   └─ Windows 组件</span><br><span class="line">      └─ 远程桌面服务</span><br><span class="line">         └─ 远程桌面会话主机</span><br><span class="line">            └─ 安全</span><br></pre></td></tr></table></figure>
+
+<p>找到：</p>
+<p><strong>远程 (RDP) 连接要求使用指定的安全层</strong></p>
+<p>设置为：</p>
+<ol>
+<li>策略状态选择“已启用”。</li>
+<li>安全层选择“RDP”。</li>
+</ol>
+<p>调整后，两台电脑最终实现了相互远程连接。</p>
+<p><strong>安全提醒：</strong> 强制使用 RDP 安全层可能降低连接的安全性。建议在连接正常后，将该项恢复为“未配置”并重新测试。如果恢复后仍能正常连接，就没有必要长期强制使用 RDP 安全层。</p>
+
+      
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+</div>
+
+
+
 
     
 
@@ -5036,112 +5231,6 @@
 <li>若某一路数据与同类信号相比差异明显，应优先排查该线路。</li>
 </ol>
 <h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>显卡维修中，PCIe 金手指是最重要的检测位置之一。通常只需测量 <strong>12V、3.3V、3.3V AUX、REFCLK、PERST#</strong> 以及 <strong>64 条 PCIe 数据线</strong> 的对地值，就能够快速判断是否存在短路、断线或芯片异常，大幅提高故障定位效率。</p>
-
-      
-    </div>
-
-    
-    
-    
-
-    <footer class="post-footer">
-        <div class="post-eof"></div>
-      
-    </footer>
-  </article>
-</div>
-
-
-
-
-    
-
-
-<div class="post-block">
-  
-  
-
-  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://heiok.com/Hyper-V-Remote-Management-Configuration.html">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="image" content="/images/avatar.gif">
-      <meta itemprop="name" content="heiok.com">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="网络蝙蝠侠部落">
-      <meta itemprop="description" content="">
-    </span>
-
-    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
-      <meta itemprop="name" content="undefined | 网络蝙蝠侠部落">
-      <meta itemprop="description" content="">
-    </span>
-      <header class="post-header">
-        <h2 class="post-title" itemprop="name headline">
-          <a href="/Hyper-V-Remote-Management-Configuration.html" class="post-title-link" itemprop="url">Hyper-V远程管理配置</a>
-        </h2>
-
-        <div class="post-meta-container">
-          <div class="post-meta">
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar"></i>
-      </span>
-      <span class="post-meta-item-text">发表于</span>
-      
-
-      <time title="创建时间：2026-06-17 18:12:32 / 修改时间：18:18:10" itemprop="dateCreated datePublished" datetime="2026-06-17T18:12:32+08:00">2026-06-17</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-folder"></i>
-      </span>
-      <span class="post-meta-item-text">分类于</span>
-        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-          <a href="/categories/Software/" itemprop="url" rel="index"><span itemprop="name">软件</span></a>
-        </span>
-    </span>
-
-  
-</div>
-
-        </div>
-      </header>
-
-    
-    
-    
-    <div class="post-body" itemprop="articleBody">
-          <p>本文记录在 Hyper-V 宿主机上开启远程管理的标准配置流程，适用于非域环境、跨网段远程访问Hyper-V 管理场景。</p>
-<hr>
-<h2 id="一、启用-WinRM（核心入口）"><a href="#一、启用-WinRM（核心入口）" class="headerlink" title="一、启用 WinRM（核心入口）"></a>一、启用 WinRM（核心入口）</h2><p>在宿主机执行：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">winrm quickconfig -Force</span><br></pre></td></tr></table></figure>
-
-<p>作用说明<br> 启动 WinRM 服务<br> 开启 5985 端口监听<br> 自动配置基础防火墙规则<br> 自动设置 LocalAccountTokenFilterPolicy（关键权限项）</p>
-<p>这是远程管理的基础步骤，必须先执行。</p>
-<hr>
-<h2 id="二、设置-TrustedHosts（跨网段或非域环境必做）"><a href="#二、设置-TrustedHosts（跨网段或非域环境必做）" class="headerlink" title="二、设置 TrustedHosts（跨网段或非域环境必做）"></a>二、设置 TrustedHosts（跨网段或非域环境必做）</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Set-Item WSMan:\localhost\Client\TrustedHosts -Value &quot;192.168.1.27&quot; -Force</span><br></pre></td></tr></table></figure>
-
-<p>作用说明<br> 允许指定主机 192.168.1.27 连接本机<br> 解决非域环境下 Kerberos 认证不可用问题<br> 支持 IP 级别的信任连接</p>
-<p>多客户端情况下可以使用多个 IP 或通配配置。</p>
-<hr>
-<h2 id="三、启用-CredSSP（解决凭据传递问题）"><a href="#三、启用-CredSSP（解决凭据传递问题）" class="headerlink" title="三、启用 CredSSP（解决凭据传递问题）"></a>三、启用 CredSSP（解决凭据传递问题）</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Enable-WSManCredSSP -Role Server -Force</span><br></pre></td></tr></table></figure>
-
-<p>作用说明<br> 启用 CredSSP 凭据委派机制<br> 解决远程再跳转（double-hop）权限问题<br> 适用于 Hyper-V 远程管理场景</p>
-<hr>
-<h2 id="四、设置网络类型为-Private"><a href="#四、设置网络类型为-Private" class="headerlink" title="四、设置网络类型为 Private"></a>四、设置网络类型为 Private</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Set-NetConnectionProfile -NetworkCategory Private</span><br></pre></td></tr></table></figure>
-
-<p>作用说明<br> Windows 在 Public 网络模式下会限制远程访问<br> 设置为 Private 后允许远程管理规则生效<br> 确保 WinRM 正常通信</p>
-<hr>
-<h2 id="五、确认并启用远程管理"><a href="#五、确认并启用远程管理" class="headerlink" title="五、确认并启用远程管理"></a>五、确认并启用远程管理</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">winrm quickconfig -force</span><br><span class="line">Enable-PSRemoting -Force</span><br></pre></td></tr></table></figure>
-
-<p>作用说明<br> 确保 WinRM 配置生效<br> 启用 PowerShell Remoting 功能<br> 修复部分策略未完全应用的问题</p>
-<hr>
-<h2 id="六、启用-WinRM-防火墙规则（兼容性处理）"><a href="#六、启用-WinRM-防火墙规则（兼容性处理）" class="headerlink" title="六、启用 WinRM 防火墙规则（兼容性处理）"></a>六、启用 WinRM 防火墙规则（兼容性处理）</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Get-NetFirewallRule |</span><br><span class="line">Where-Object DisplayName -like &quot;*WinRM*&quot; |</span><br><span class="line">Enable-NetFirewallRule</span><br></pre></td></tr></table></figure>
-
-<p>作用说明<br> 统一放行 WinRM 相关防火墙规则<br> 避免不同 Windows 版本规则名称不一致的问题<br> 确保 5985 端口通信正常</p>
 
       
     </div>
