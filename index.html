@@ -124,7 +124,7 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">74</span>
+          <span class="site-state-item-count">75</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -135,7 +135,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">162</span>
+        <span class="site-state-item-count">167</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -152,6 +152,121 @@
     </div>
 
     <div class="main-inner index posts-expand">
+
+    
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
+    <link itemprop="mainEntityOfPage" href="https://heiok.com/AS402425-BGP-Route-Hijacking-and-DNS-Poisoning-Analysis.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="heiok.com">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="网络蝙蝠侠部落">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="undefined | 网络蝙蝠侠部落">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h2 class="post-title" itemprop="name headline">
+          <a href="/AS402425-BGP-Route-Hijacking-and-DNS-Poisoning-Analysis.html" class="post-title-link" itemprop="url">AS402425 BGP路由劫持与DNS投毒事件分析</a>
+        </h2>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+      
+
+      <time title="创建时间：2026-10-23 16:17:26 / 修改时间：16:20:24" itemprop="dateCreated datePublished" datetime="2026-10-23T16:17:26+08:00">2026-10-23</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Network/" itemprop="url" rel="index"><span itemprop="name">网络</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+          <p>2026 年 10 月 20 日，国家互联网应急中心发布调查报告，披露近期多个省份用户访问网页时异常跳转至博彩网站的事件。根据报告，攻击者利用境外自治系统 AS402425，通过宣告虚假 BGP 路由劫持部分网络流量，并进一步篡改 DNS 解析数据，实现恶意网站跳转。</p>
+<h2 id="一、什么是-DNS-递归查询与迭代查询？"><a href="#一、什么是-DNS-递归查询与迭代查询？" class="headerlink" title="一、什么是 DNS 递归查询与迭代查询？"></a>一、什么是 DNS 递归查询与迭代查询？</h2><p>当我们在浏览器输入一个域名时，电脑需要通过 DNS 查询该域名对应的 IP 地址。</p>
+<p><strong>递归查询（Recursive Query）</strong>：用户向公共 DNS（Public DNS）发起请求，要求它返回最终解析结果。例如，电脑向 <code>1.1.1.1</code> 或 <code>8.8.8.8</code> 查询域名，公共 DNS 负责完成后续解析并返回结果。</p>
+<p><strong>迭代查询（Iterative Query）</strong>：公共 DNS 如果没有缓存记录，就会逐级查询其他 DNS 服务器。例如，先询问根 DNS 服务器，再询问顶级域名服务器，最后向权威 DNS 服务器获取域名对应的 IP 地址。</p>
+<p>简单来说，<strong>用户向公共 DNS 查询通常是递归查询，而公共 DNS 向其他 DNS 服务器逐级查询通常是迭代查询。</strong></p>
+<h2 id="二、AS402425-是如何劫持流量的？"><a href="#二、AS402425-是如何劫持流量的？" class="headerlink" title="二、AS402425 是如何劫持流量的？"></a>二、AS402425 是如何劫持流量的？</h2><p>这次事件的关键在于 BGP 路由劫持。</p>
+<p>BGP 是不同自治系统（AS）之间交换路由信息的协议，决定 IP 数据包可以经过哪些网络到达目的地。</p>
+<p>正常情况下，用户通过公共 DNS 查询域名，公共 DNS 获得正确的解析结果后，再将响应返回给用户。</p>
+<p>但如果某个自治系统通过 BGP 发布虚假路由，声称自己能够到达其他网络的某些 IP 地址段，就可能导致部分流量偏离正常路径，进入攻击者控制的网络。</p>
+<p>根据国家互联网应急中心于 2026 年 10 月 20 日发布的调查报告，攻击者利用境外自治系统 AS402425 发布虚假路由，牵引部分网络流量，并进一步实施 DNS 数据篡改。</p>
+<p>需要注意，BGP 选路不仅取决于路径长度，还受到运营商路由策略等因素影响，并不是宣告一条更短的路径就一定会被所有网络采用。</p>
+<h2 id="三、流量被劫持后，如何实现-DNS-投毒？"><a href="#三、流量被劫持后，如何实现-DNS-投毒？" class="headerlink" title="三、流量被劫持后，如何实现 DNS 投毒？"></a>三、流量被劫持后，如何实现 DNS 投毒？</h2><p>可以用一个简单的例子来理解。</p>
+<p>假设用户正在查询 <code>www.example.com</code>，公共 DNS 已经获得了正确的 IP 地址。</p>
+<p>正常情况下：</p>
+<p><code>www.example.com</code> → 正常网站 IP</p>
+<p>但如果 DNS 响应在返回用户的途中经过攻击者控制的网络，攻击者就可能修改未受加密保护的 DNS 数据，将原本正确的 IP 地址替换为恶意网站的 IP。</p>
+<p>篡改后：</p>
+<p><code>www.example.com</code> → 恶意网站 IP</p>
+<p>用户收到错误的解析结果后，浏览器就可能连接到博彩网站或其他恶意网站。</p>
+<p>另一种方式是将解析结果指向攻击者控制的 DNS 服务器，由其继续返回错误的解析结果。</p>
+<p>这意味着，攻击者不一定需要入侵用户电脑，也不一定需要直接攻破公共 DNS 服务器。只要能够劫持相关流量，并成功篡改 DNS 数据，就可能让用户访问错误的网站。</p>
+<h2 id="四、BGP-劫持与-DNS-投毒有什么区别？"><a href="#四、BGP-劫持与-DNS-投毒有什么区别？" class="headerlink" title="四、BGP 劫持与 DNS 投毒有什么区别？"></a>四、BGP 劫持与 DNS 投毒有什么区别？</h2><p>两者属于不同层面的问题：</p>
+<ul>
+<li><strong>BGP 劫持：</strong> 改变网络流量的转发路径，让数据包经过攻击者控制的网络。</li>
+<li><strong>DNS 投毒：</strong> 让用户或 DNS 解析器获得错误的域名解析结果。</li>
+</ul>
+<p>可以把它们理解为两个相互配合的环节：BGP 劫持负责改变流量走向，DNS 篡改负责改变域名对应的 IP 地址。</p>
+<p>需要注意，这次事件中的 DNS 响应篡改，不应简单等同于传统的 DNS 缓存投毒。攻击者可以直接修改传输中的 DNS 响应，或者将解析结果指向恶意 DNS 服务器，并不一定需要污染公共 DNS 的缓存。</p>
+<h2 id="五、如何降低此类攻击的风险？"><a href="#五、如何降低此类攻击的风险？" class="headerlink" title="五、如何降低此类攻击的风险？"></a>五、如何降低此类攻击的风险？</h2><ul>
+<li><strong>使用 DoH 或 DoT：</strong> 加密客户端与公共 DNS 之间的通信，降低中间人直接篡改 DNS 数据的风险。</li>
+<li><strong>使用 DNSSEC：</strong> 对受签名保护的 DNS 数据进行真实性和完整性验证。</li>
+<li><strong>加强 BGP 路由安全：</strong> 通过 RPKI&#x2F;ROA、路由过滤及异常路由监测等措施，降低虚假路由宣告带来的风险。</li>
+</ul>
+<p>这些技术解决的问题不同，不能单独保证完全免受此类攻击。例如，DoH 无法保证递归解析器本身返回的答案一定正确，DNSSEC 也无法保护所有未签名域名。</p>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>这次 AS402425 事件揭示了一个重要问题：即使用户使用的是正常的公共 DNS，也不代表整个解析过程绝对安全。</p>
+<p><strong>DNS 决定域名对应哪个 IP，BGP 决定数据包经过哪些网络。攻击者先通过虚假 BGP 路由改变部分流量的路径，再利用对相关流量的控制能力篡改 DNS 响应，就可能让用户在不知情的情况下访问恶意网站。</strong></p>
+<p>这也是为什么网络安全不仅需要关注 DNS 服务器本身，还需要关注互联网路由安全和 DNS 数据完整性。</p>
+
+      
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+        <div class="post-eof"></div>
+      
+    </footer>
+  </article>
+</div>
+
+
+
 
     
 
@@ -5025,212 +5140,6 @@
 </ul>
 <p>两者缺一不可。</p>
 <p>也正是 Transit 与 Peering 的共同作用，构成了今天全球互联网复杂而高效的互联体系。</p>
-
-      
-    </div>
-
-    
-    
-    
-
-    <footer class="post-footer">
-        <div class="post-eof"></div>
-      
-    </footer>
-  </article>
-</div>
-
-
-
-
-    
-
-
-<div class="post-block">
-  
-  
-
-  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://heiok.com/PCIe-Interface-Test-Points-for-Graphics-Card-Repair.html">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="image" content="/images/avatar.gif">
-      <meta itemprop="name" content="heiok.com">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="网络蝙蝠侠部落">
-      <meta itemprop="description" content="">
-    </span>
-
-    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
-      <meta itemprop="name" content="undefined | 网络蝙蝠侠部落">
-      <meta itemprop="description" content="">
-    </span>
-      <header class="post-header">
-        <h2 class="post-title" itemprop="name headline">
-          <a href="/PCIe-Interface-Test-Points-for-Graphics-Card-Repair.html" class="post-title-link" itemprop="url">显卡 PCIe 接口关键测试点参考</a>
-        </h2>
-
-        <div class="post-meta-container">
-          <div class="post-meta">
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-calendar"></i>
-      </span>
-      <span class="post-meta-item-text">发表于</span>
-      
-
-      <time title="创建时间：2026-06-30 14:55:30 / 修改时间：14:58:29" itemprop="dateCreated datePublished" datetime="2026-06-30T14:55:30+08:00">2026-06-30</time>
-    </span>
-    <span class="post-meta-item">
-      <span class="post-meta-item-icon">
-        <i class="far fa-folder"></i>
-      </span>
-      <span class="post-meta-item-text">分类于</span>
-        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-          <a href="/categories/Hardware/" itemprop="url" rel="index"><span itemprop="name">硬件</span></a>
-        </span>
-    </span>
-
-  
-</div>
-
-        </div>
-      </header>
-
-    
-    
-    
-    <div class="post-body" itemprop="articleBody">
-          <p>在维修独立显卡时，PCIe 金手指各信号的对地阻值（或二极管压降）能够快速判断供电、时钟、复位以及 PCIe 总线是否存在异常。</p>
-<blockquote>
-<p><strong>测量方式：</strong></p>
-<ul>
-<li>万用表二极管档（推荐）</li>
-<li>红表笔接地（GND）</li>
-<li>黑表笔测量对应测试点</li>
-</ul>
-</blockquote>
-<h2 id="PCIe-金手指关键测试点"><a href="#PCIe-金手指关键测试点" class="headerlink" title="PCIe 金手指关键测试点"></a>PCIe 金手指关键测试点</h2><table>
-<thead>
-<tr>
-<th>类型</th>
-<th>PCIe 引脚</th>
-<th>正常参考值</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>12V 主供电</td>
-<td>B1～B12（如 B11&#x2F;B12）</td>
-<td>约 400</td>
-</tr>
-<tr>
-<td>3.3V 供电</td>
-<td>B8</td>
-<td>约 400</td>
-</tr>
-<tr>
-<td>3.3V AUX 待机供电</td>
-<td>B10</td>
-<td>OL 或约 400</td>
-</tr>
-<tr>
-<td>REFCLK 时钟</td>
-<td>A13 &#x2F; A14</td>
-<td>约 800</td>
-</tr>
-<tr>
-<td>PERST# 复位信号</td>
-<td>A11</td>
-<td>约 500</td>
-</tr>
-<tr>
-<td>PCIe 数据总线</td>
-<td>A 面 32 根 &#x2F; B 面 32 根</td>
-<td>A 面约 200，B 面约 300</td>
-</tr>
-</tbody></table>
-<h2 id="各测试点说明"><a href="#各测试点说明" class="headerlink" title="各测试点说明"></a>各测试点说明</h2><h3 id="12V-主供电（B1～B12）"><a href="#12V-主供电（B1～B12）" class="headerlink" title="12V 主供电（B1～B12）"></a>12V 主供电（B1～B12）</h3><ul>
-<li>为显卡核心供电输入。</li>
-<li>对地阻值明显偏低时，应优先检查：<ul>
-<li>输入 MOS 管</li>
-<li>供电 PWM</li>
-<li>显存或 GPU 是否短路</li>
-</ul>
-</li>
-</ul>
-<p>参考值：</p>
-<blockquote>
-<p><strong>约 400</strong></p>
-</blockquote>
-<hr>
-<h3 id="3-3V-电源（B8）"><a href="#3-3V-电源（B8）" class="headerlink" title="3.3V 电源（B8）"></a>3.3V 电源（B8）</h3><p>主要为 PCIe 接口逻辑供电。</p>
-<p>参考值：</p>
-<blockquote>
-<p><strong>约 400</strong></p>
-</blockquote>
-<p>若接近 0，则需要检查：</p>
-<ul>
-<li>PCIe 电源滤波电容</li>
-<li>3.3V 电源转换电路</li>
-</ul>
-<hr>
-<h3 id="3-3V-AUX（B10）"><a href="#3-3V-AUX（B10）" class="headerlink" title="3.3V AUX（B10）"></a>3.3V AUX（B10）</h3><p>属于待机供电，在部分显卡上可能测得：</p>
-<ul>
-<li><strong>OL（开路）</strong></li>
-<li><strong>约 400</strong></li>
-</ul>
-<p>不同品牌和型号存在一定差异，属于正常现象。</p>
-<hr>
-<h3 id="REFCLK-时钟（A13-A14）"><a href="#REFCLK-时钟（A13-A14）" class="headerlink" title="REFCLK 时钟（A13 &#x2F; A14）"></a>REFCLK 时钟（A13 &#x2F; A14）</h3><p>PCIe 100MHz 差分参考时钟。</p>
-<p>参考值：</p>
-<blockquote>
-<p><strong>约 800</strong></p>
-</blockquote>
-<p>若数值明显异常，可能存在：</p>
-<ul>
-<li>时钟发生器故障</li>
-<li>时钟线路断线</li>
-<li>GPU 内部异常</li>
-</ul>
-<hr>
-<h3 id="PERST-复位（A11）"><a href="#PERST-复位（A11）" class="headerlink" title="PERST# 复位（A11）"></a>PERST# 复位（A11）</h3><p>PCIe 总线复位信号。</p>
-<p>参考值：</p>
-<blockquote>
-<p><strong>约 500</strong></p>
-</blockquote>
-<p>若接近 0 或完全开路，应进一步检查：</p>
-<ul>
-<li>主板复位控制</li>
-<li>GPU</li>
-<li>上拉电阻</li>
-</ul>
-<hr>
-<h3 id="PCIe-数据总线"><a href="#PCIe-数据总线" class="headerlink" title="PCIe 数据总线"></a>PCIe 数据总线</h3><p>PCIe x16 接口共有：</p>
-<ul>
-<li>A 面：32 条高速信号</li>
-<li>B 面：32 条高速信号</li>
-</ul>
-<p>正常参考值：</p>
-<ul>
-<li><strong>A 面约 200</strong></li>
-<li><strong>B 面约 300</strong></li>
-</ul>
-<p>若某一路明显偏离其它信号（例如为 0、OL 或差异很大），需重点排查：</p>
-<ul>
-<li>金手指损坏</li>
-<li>PCB 断线</li>
-<li>GPU PCIe PHY 损坏</li>
-<li>ESD 保护器件异常</li>
-</ul>
-<h2 id="注意事项"><a href="#注意事项" class="headerlink" title="注意事项"></a>注意事项</h2><ol>
-<li>不同品牌、不同 GPU（NVIDIA、AMD、Intel）以及不同 PCB 设计，测试值会存在一定差异。</li>
-<li>本文数据主要用于快速判断是否存在异常，不应作为唯一维修依据。</li>
-<li>建议结合供电时序、示波器波形、阻值测量及故障现象综合分析。</li>
-<li>若某一路数据与同类信号相比差异明显，应优先排查该线路。</li>
-</ol>
-<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>显卡维修中，PCIe 金手指是最重要的检测位置之一。通常只需测量 <strong>12V、3.3V、3.3V AUX、REFCLK、PERST#</strong> 以及 <strong>64 条 PCIe 数据线</strong> 的对地值，就能够快速判断是否存在短路、断线或芯片异常，大幅提高故障定位效率。</p>
 
       
     </div>

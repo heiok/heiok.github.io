@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon.ico">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha256-dABdfBfUoC8vJUBOwGVdm8L9qlMWaHTIfXt+7GnZCIo=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"heiok.com","root":"/","images":"/images","scheme":"Pisces","darkmode":false,"version":"8.22.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js"></script>
+
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4157401344064000" crossorigin="anonymous"></script>
+
+    <meta name="description" content="2026 年 10 月 20 日，国家互联网应急中心发布调查报告，披露近期多个省份用户访问网页时异常跳转至博彩网站的事件。根据报告，攻击者利用境外自治系统 AS402425，通过宣告虚假 BGP 路由劫持部分网络流量，并进一步篡改 DNS 解析数据，实现恶意网站跳转。 一、什么是 DNS 递归查询与迭代查询？当我们在浏览器输入一个域名时，电脑需要通过 DNS 查询该域名对应的 IP 地址。 递归查">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AS402425 BGP路由劫持与DNS投毒事件分析">
+<meta property="og:url" content="https://heiok.com/AS402425-BGP-Route-Hijacking-and-DNS-Poisoning-Analysis.html">
+<meta property="og:site_name" content="网络蝙蝠侠部落">
+<meta property="og:description" content="2026 年 10 月 20 日，国家互联网应急中心发布调查报告，披露近期多个省份用户访问网页时异常跳转至博彩网站的事件。根据报告，攻击者利用境外自治系统 AS402425，通过宣告虚假 BGP 路由劫持部分网络流量，并进一步篡改 DNS 解析数据，实现恶意网站跳转。 一、什么是 DNS 递归查询与迭代查询？当我们在浏览器输入一个域名时，电脑需要通过 DNS 查询该域名对应的 IP 地址。 递归查">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-10-23T08:17:26.000Z">
+<meta property="article:modified_time" content="2026-10-23T08:20:24.298Z">
+<meta property="article:author" content="heiok.com">
+<meta property="article:tag" content="AS402425">
+<meta property="article:tag" content="BGP Hijacking">
+<meta property="article:tag" content="DNS Poisoning">
+<meta property="article:tag" content="Recursive Query">
+<meta property="article:tag" content="Iterative Query">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://heiok.com/AS402425-BGP-Route-Hijacking-and-DNS-Poisoning-Analysis.html">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://heiok.com/AS402425-BGP-Route-Hijacking-and-DNS-Poisoning-Analysis.html","path":"AS402425-BGP-Route-Hijacking-and-DNS-Poisoning-Analysis.html","title":"AS402425 BGP路由劫持与DNS投毒事件分析"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>AS402425 BGP路由劫持与DNS投毒事件分析 | 网络蝙蝠侠部落</title>
+  
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-90W6VHZRMP"></script>
+  <script class="next-config" data-name="google_analytics" type="application/json">{"tracking_id":"G-90W6VHZRMP","only_pageview":false,"measure_protocol_api_secret":null}</script>
+  <script src="/js/third-party/analytics/google-analytics.js"></script>
+
+
+
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">网络蝙蝠侠部落</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-sitemap"><a href="/sitemap.xml" rel="section"><i class="fa fa-sitemap fa-fw"></i>站点地图</a></li>
+  </ul>
+</nav>
+
+
+
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E4%BB%80%E4%B9%88%E6%98%AF-DNS-%E9%80%92%E5%BD%92%E6%9F%A5%E8%AF%A2%E4%B8%8E%E8%BF%AD%E4%BB%A3%E6%9F%A5%E8%AF%A2%EF%BC%9F"><span class="nav-number">1.</span> <span class="nav-text">一、什么是 DNS 递归查询与迭代查询？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81AS402425-%E6%98%AF%E5%A6%82%E4%BD%95%E5%8A%AB%E6%8C%81%E6%B5%81%E9%87%8F%E7%9A%84%EF%BC%9F"><span class="nav-number">2.</span> <span class="nav-text">二、AS402425 是如何劫持流量的？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E6%B5%81%E9%87%8F%E8%A2%AB%E5%8A%AB%E6%8C%81%E5%90%8E%EF%BC%8C%E5%A6%82%E4%BD%95%E5%AE%9E%E7%8E%B0-DNS-%E6%8A%95%E6%AF%92%EF%BC%9F"><span class="nav-number">3.</span> <span class="nav-text">三、流量被劫持后，如何实现 DNS 投毒？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81BGP-%E5%8A%AB%E6%8C%81%E4%B8%8E-DNS-%E6%8A%95%E6%AF%92%E6%9C%89%E4%BB%80%E4%B9%88%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-number">4.</span> <span class="nav-text">四、BGP 劫持与 DNS 投毒有什么区别？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E5%A6%82%E4%BD%95%E9%99%8D%E4%BD%8E%E6%AD%A4%E7%B1%BB%E6%94%BB%E5%87%BB%E7%9A%84%E9%A3%8E%E9%99%A9%EF%BC%9F"><span class="nav-number">5.</span> <span class="nav-text">五、如何降低此类攻击的风险？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%80%BB%E7%BB%93"><span class="nav-number">6.</span> <span class="nav-text">总结</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">heiok.com</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">75</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">167</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://heiok.com/AS402425-BGP-Route-Hijacking-and-DNS-Poisoning-Analysis.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="heiok.com">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="网络蝙蝠侠部落">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="AS402425 BGP路由劫持与DNS投毒事件分析 | 网络蝙蝠侠部落">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          AS402425 BGP路由劫持与DNS投毒事件分析
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+      
+
+      <time title="创建时间：2026-10-23 16:17:26 / 修改时间：16:20:24" itemprop="dateCreated datePublished" datetime="2026-10-23T16:17:26+08:00">2026-10-23</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Network/" itemprop="url" rel="index"><span itemprop="name">网络</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>2026 年 10 月 20 日，国家互联网应急中心发布调查报告，披露近期多个省份用户访问网页时异常跳转至博彩网站的事件。根据报告，攻击者利用境外自治系统 AS402425，通过宣告虚假 BGP 路由劫持部分网络流量，并进一步篡改 DNS 解析数据，实现恶意网站跳转。</p>
+<h2 id="一、什么是-DNS-递归查询与迭代查询？"><a href="#一、什么是-DNS-递归查询与迭代查询？" class="headerlink" title="一、什么是 DNS 递归查询与迭代查询？"></a>一、什么是 DNS 递归查询与迭代查询？</h2><p>当我们在浏览器输入一个域名时，电脑需要通过 DNS 查询该域名对应的 IP 地址。</p>
+<p><strong>递归查询（Recursive Query）</strong>：用户向公共 DNS（Public DNS）发起请求，要求它返回最终解析结果。例如，电脑向 <code>1.1.1.1</code> 或 <code>8.8.8.8</code> 查询域名，公共 DNS 负责完成后续解析并返回结果。</p>
+<p><strong>迭代查询（Iterative Query）</strong>：公共 DNS 如果没有缓存记录，就会逐级查询其他 DNS 服务器。例如，先询问根 DNS 服务器，再询问顶级域名服务器，最后向权威 DNS 服务器获取域名对应的 IP 地址。</p>
+<p>简单来说，<strong>用户向公共 DNS 查询通常是递归查询，而公共 DNS 向其他 DNS 服务器逐级查询通常是迭代查询。</strong></p>
+<h2 id="二、AS402425-是如何劫持流量的？"><a href="#二、AS402425-是如何劫持流量的？" class="headerlink" title="二、AS402425 是如何劫持流量的？"></a>二、AS402425 是如何劫持流量的？</h2><p>这次事件的关键在于 BGP 路由劫持。</p>
+<p>BGP 是不同自治系统（AS）之间交换路由信息的协议，决定 IP 数据包可以经过哪些网络到达目的地。</p>
+<p>正常情况下，用户通过公共 DNS 查询域名，公共 DNS 获得正确的解析结果后，再将响应返回给用户。</p>
+<p>但如果某个自治系统通过 BGP 发布虚假路由，声称自己能够到达其他网络的某些 IP 地址段，就可能导致部分流量偏离正常路径，进入攻击者控制的网络。</p>
+<p>根据国家互联网应急中心于 2026 年 10 月 20 日发布的调查报告，攻击者利用境外自治系统 AS402425 发布虚假路由，牵引部分网络流量，并进一步实施 DNS 数据篡改。</p>
+<p>需要注意，BGP 选路不仅取决于路径长度，还受到运营商路由策略等因素影响，并不是宣告一条更短的路径就一定会被所有网络采用。</p>
+<h2 id="三、流量被劫持后，如何实现-DNS-投毒？"><a href="#三、流量被劫持后，如何实现-DNS-投毒？" class="headerlink" title="三、流量被劫持后，如何实现 DNS 投毒？"></a>三、流量被劫持后，如何实现 DNS 投毒？</h2><p>可以用一个简单的例子来理解。</p>
+<p>假设用户正在查询 <code>www.example.com</code>，公共 DNS 已经获得了正确的 IP 地址。</p>
+<p>正常情况下：</p>
+<p><code>www.example.com</code> → 正常网站 IP</p>
+<p>但如果 DNS 响应在返回用户的途中经过攻击者控制的网络，攻击者就可能修改未受加密保护的 DNS 数据，将原本正确的 IP 地址替换为恶意网站的 IP。</p>
+<p>篡改后：</p>
+<p><code>www.example.com</code> → 恶意网站 IP</p>
+<p>用户收到错误的解析结果后，浏览器就可能连接到博彩网站或其他恶意网站。</p>
+<p>另一种方式是将解析结果指向攻击者控制的 DNS 服务器，由其继续返回错误的解析结果。</p>
+<p>这意味着，攻击者不一定需要入侵用户电脑，也不一定需要直接攻破公共 DNS 服务器。只要能够劫持相关流量，并成功篡改 DNS 数据，就可能让用户访问错误的网站。</p>
+<h2 id="四、BGP-劫持与-DNS-投毒有什么区别？"><a href="#四、BGP-劫持与-DNS-投毒有什么区别？" class="headerlink" title="四、BGP 劫持与 DNS 投毒有什么区别？"></a>四、BGP 劫持与 DNS 投毒有什么区别？</h2><p>两者属于不同层面的问题：</p>
+<ul>
+<li><strong>BGP 劫持：</strong> 改变网络流量的转发路径，让数据包经过攻击者控制的网络。</li>
+<li><strong>DNS 投毒：</strong> 让用户或 DNS 解析器获得错误的域名解析结果。</li>
+</ul>
+<p>可以把它们理解为两个相互配合的环节：BGP 劫持负责改变流量走向，DNS 篡改负责改变域名对应的 IP 地址。</p>
+<p>需要注意，这次事件中的 DNS 响应篡改，不应简单等同于传统的 DNS 缓存投毒。攻击者可以直接修改传输中的 DNS 响应，或者将解析结果指向恶意 DNS 服务器，并不一定需要污染公共 DNS 的缓存。</p>
+<h2 id="五、如何降低此类攻击的风险？"><a href="#五、如何降低此类攻击的风险？" class="headerlink" title="五、如何降低此类攻击的风险？"></a>五、如何降低此类攻击的风险？</h2><ul>
+<li><strong>使用 DoH 或 DoT：</strong> 加密客户端与公共 DNS 之间的通信，降低中间人直接篡改 DNS 数据的风险。</li>
+<li><strong>使用 DNSSEC：</strong> 对受签名保护的 DNS 数据进行真实性和完整性验证。</li>
+<li><strong>加强 BGP 路由安全：</strong> 通过 RPKI&#x2F;ROA、路由过滤及异常路由监测等措施，降低虚假路由宣告带来的风险。</li>
+</ul>
+<p>这些技术解决的问题不同，不能单独保证完全免受此类攻击。例如，DoH 无法保证递归解析器本身返回的答案一定正确，DNSSEC 也无法保护所有未签名域名。</p>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>这次 AS402425 事件揭示了一个重要问题：即使用户使用的是正常的公共 DNS，也不代表整个解析过程绝对安全。</p>
+<p><strong>DNS 决定域名对应哪个 IP，BGP 决定数据包经过哪些网络。攻击者先通过虚假 BGP 路由改变部分流量的路径，再利用对相关流量的控制能力篡改 DNS 响应，就可能让用户在不知情的情况下访问恶意网站。</strong></p>
+<p>这也是为什么网络安全不仅需要关注 DNS 服务器本身，还需要关注互联网路由安全和 DNS 数据完整性。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/AS402425/" rel="tag"># AS402425</a>
+              <a href="/tags/BGP-Hijacking/" rel="tag"># BGP Hijacking</a>
+              <a href="/tags/DNS-Poisoning/" rel="tag"># DNS Poisoning</a>
+              <a href="/tags/Recursive-Query/" rel="tag"># Recursive Query</a>
+              <a href="/tags/Iterative-Query/" rel="tag"># Iterative Query</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/Windows-Home-Remote-Desktop-Configuration-and-Upgrade-to-Pro-Edition-Record.html" rel="prev" title="Windows家庭版远程桌面设置与升级专业版记录">
+                  <i class="fa fa-angle-left"></i> Windows家庭版远程桌面设置与升级专业版记录
+                </a>
+            </div>
+            <div class="post-nav-item">
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">heiok.com</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/pisces/" rel="noopener" target="_blank">NexT.Pisces</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/sidebar.js"></script><script src="/js/next-boot.js"></script>
+
+  
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.0/mermaid.min.js","integrity":"sha256-G8ouPAnw4zzMbnAenHnVz6h9XpKbNdOkrqTh7AadyHs="}}</script>
+  <script src="/js/third-party/tags/mermaid.js"></script>
+
+
+
+
+
+  
+
+
+
+
+
+</body>
+</html>
