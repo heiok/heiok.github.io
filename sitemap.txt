@@ -1,3 +1,4 @@
+https://heiok.com/Desktop-Motherboard-Power-On-Sequence-Summary.html
 https://heiok.com/AS402425-BGP-Route-Hijacking-and-DNS-Poisoning-Analysis.html
 https://heiok.com/Windows-Home-Remote-Desktop-Configuration-and-Upgrade-to-Pro-Edition-Record.html
 https://heiok.com/Graphics-Card-PCIe-Interface-Key-Test-Points-and-Ground-Resistance-Reference.html
@@ -121,6 +122,11 @@ https://heiok.com/tags/Fallback-Origin/
 https://heiok.com/tags/HTTP-204/
 https://heiok.com/tags/generate-204/
 https://heiok.com/tags/Conan/
+https://heiok.com/tags/Power-Sequence/
+https://heiok.com/tags/Motherboard-Repair/
+https://heiok.com/tags/G3-State/
+https://heiok.com/tags/S4-State/
+https://heiok.com/tags/S3-State/
 https://heiok.com/tags/ATX/
 https://heiok.com/tags/PS-ON/
 https://heiok.com/tags/5VSB/
@@ -181,7 +187,6 @@ https://heiok.com/tags/Desktop-Chipsets/
 https://heiok.com/tags/Intel-60-Series-Desktop-Chipsets/
 https://heiok.com/tags/LGA1155/
 https://heiok.com/tags/LGA1150/
-https://heiok.com/tags/Power-Sequence/
 https://heiok.com/tags/PS-ON/
 https://heiok.com/tags/IIJ/
 https://heiok.com/tags/DMIT/
