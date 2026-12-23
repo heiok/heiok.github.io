@@ -1,3 +1,4 @@
+https://heiok.com/Android-boot-auto-launch-wechat-miniprogram.html
 https://heiok.com/Desktop-Motherboard-Power-On-Sequence-Summary.html
 https://heiok.com/AS402425-BGP-Route-Hijacking-and-DNS-Poisoning-Analysis.html
 https://heiok.com/Windows-Home-Remote-Desktop-Configuration-and-Upgrade-to-Pro-Edition-Record.html
@@ -91,6 +92,13 @@ https://heiok.com/tags/BGP-Hijacking/
 https://heiok.com/tags/DNS-Poisoning/
 https://heiok.com/tags/Recursive-Query/
 https://heiok.com/tags/Iterative-Query/
+https://heiok.com/tags/Android/
+https://heiok.com/tags/WeChat-Mini-Program/
+https://heiok.com/tags/Auto-Launch-On-Boot/
+https://heiok.com/tags/RK3399/
+https://heiok.com/tags/ADB/
+https://heiok.com/tags/WX-SHORTCUT/
+https://heiok.com/tags/Magisk/
 https://heiok.com/tags/CMI/
 https://heiok.com/tags/AS58453/
 https://heiok.com/tags/China-BackBone/
@@ -223,7 +231,6 @@ https://heiok.com/tags/RDP-Wrapper/
 https://heiok.com/tags/mstsc/
 https://heiok.com/tags/2147549445/
 https://heiok.com/tags/Xiaomi-TV/
-https://heiok.com/tags/ADB/
 https://heiok.com/tags/Xiaomi-TV/
 https://heiok.com/tags/Xiaomi-TV-API/
 https://heiok.com/tags/port-6095/

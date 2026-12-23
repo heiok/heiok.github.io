@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon.ico">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha256-dABdfBfUoC8vJUBOwGVdm8L9qlMWaHTIfXt+7GnZCIo=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"heiok.com","root":"/","images":"/images","scheme":"Pisces","darkmode":false,"version":"8.22.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"copycode":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js"></script>
+
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4157401344064000" crossorigin="anonymous"></script>
+
+    <meta name="description" content="TL;DR：本文记录了一种不修改微信 APK、不依赖第三方自动化 App 的方案——通过 ADB 抓取微信桌面快捷方式（Deep Shortcut）背后的真实 Intent（com.tencent.mm.action.WX_SHORTCUT），再用 am start 配合 Magisk service.d 开机脚本，实现设备重启后自动进入指定微信小程序。已在 RK3399 &#x2F; Andr">
+<meta property="og:type" content="article">
+<meta property="og:title" content="安卓开机自动启动微信小程序">
+<meta property="og:url" content="https://heiok.com/Android-boot-auto-launch-wechat-miniprogram.html">
+<meta property="og:site_name" content="网络蝙蝠侠部落">
+<meta property="og:description" content="TL;DR：本文记录了一种不修改微信 APK、不依赖第三方自动化 App 的方案——通过 ADB 抓取微信桌面快捷方式（Deep Shortcut）背后的真实 Intent（com.tencent.mm.action.WX_SHORTCUT），再用 am start 配合 Magisk service.d 开机脚本，实现设备重启后自动进入指定微信小程序。已在 RK3399 &#x2F; Andr">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-23T03:25:23.000Z">
+<meta property="article:modified_time" content="2026-12-23T03:40:28.959Z">
+<meta property="article:author" content="heiok.com">
+<meta property="article:tag" content="Android">
+<meta property="article:tag" content="WeChat Mini Program">
+<meta property="article:tag" content="Auto Launch On Boot">
+<meta property="article:tag" content="RK3399">
+<meta property="article:tag" content="ADB">
+<meta property="article:tag" content="WX_SHORTCUT">
+<meta property="article:tag" content="Magisk">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://heiok.com/Android-boot-auto-launch-wechat-miniprogram.html">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://heiok.com/Android-boot-auto-launch-wechat-miniprogram.html","path":"Android-boot-auto-launch-wechat-miniprogram.html","title":"安卓开机自动启动微信小程序"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>安卓开机自动启动微信小程序 | 网络蝙蝠侠部落</title>
+  
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-90W6VHZRMP"></script>
+  <script class="next-config" data-name="google_analytics" type="application/json">{"tracking_id":"G-90W6VHZRMP","only_pageview":false,"measure_protocol_api_secret":null}</script>
+  <script src="/js/third-party/analytics/google-analytics.js"></script>
+
+
+
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">网络蝙蝠侠部落</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-sitemap"><a href="/sitemap.xml" rel="section"><i class="fa fa-sitemap fa-fw"></i>站点地图</a></li>
+  </ul>
+</nav>
+
+
+
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%83%8C%E6%99%AF%E4%B8%8E%E9%9C%80%E6%B1%82"><span class="nav-number">1.</span> <span class="nav-text">背景与需求</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%A7%A3%E5%86%B3%E6%80%9D%E8%B7%AF%E6%80%BB%E8%A7%88"><span class="nav-number">2.</span> <span class="nav-text">解决思路总览</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9A%E7%A1%AE%E8%AE%A4%E5%BF%AB%E6%8D%B7%E6%96%B9%E5%BC%8F%E7%9A%84%E6%9C%AC%E8%B4%A8"><span class="nav-number">3.</span> <span class="nav-text">第一步：确认快捷方式的本质</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC%E4%BA%8C%E6%AD%A5%EF%BC%9A%E6%8C%96%E5%87%BA%E7%9C%9F%E5%AE%9E-Intent%EF%BC%88dumpsys-shortcut%EF%BC%89"><span class="nav-number">4.</span> <span class="nav-text">第二步：挖出真实 Intent（dumpsys shortcut）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC%E4%B8%89%E6%AD%A5%EF%BC%9A%E6%89%8B%E5%8A%A8%E9%AA%8C%E8%AF%81-am-start%EF%BC%88%E5%90%AB%E5%85%B3%E9%94%AE%E7%9A%84%E5%86%B7%E5%90%AF%E5%8A%A8%E6%B5%8B%E8%AF%95%EF%BC%89"><span class="nav-number">5.</span> <span class="nav-text">第三步：手动验证 am start（含关键的冷启动测试）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC%E5%9B%9B%E6%AD%A5%EF%BC%9AMagisk-service-d-%E5%BC%80%E6%9C%BA%E8%87%AA%E5%90%AF%E8%84%9A%E6%9C%AC"><span class="nav-number">6.</span> <span class="nav-text">第四步：Magisk service.d 开机自启脚本</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%B8%A9%E5%9D%91%E8%AE%B0%E5%BD%95%E4%B8%8E%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="nav-number">7.</span> <span class="nav-text">踩坑记录与注意事项</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%A4%87%E9%80%89%E6%96%B9%E6%A1%88%E5%AF%B9%E6%AF%94"><span class="nav-number">8.</span> <span class="nav-text">备选方案对比</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#FAQ"><span class="nav-number">9.</span> <span class="nav-text">FAQ</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%BB%93%E8%AF%AD"><span class="nav-number">10.</span> <span class="nav-text">结语</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">heiok.com</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">77</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">177</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://heiok.com/Android-boot-auto-launch-wechat-miniprogram.html">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="heiok.com">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="网络蝙蝠侠部落">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="安卓开机自动启动微信小程序 | 网络蝙蝠侠部落">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          安卓开机自动启动微信小程序
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+      
+
+      <time title="创建时间：2026-12-23 11:25:23 / 修改时间：11:40:28" itemprop="dateCreated datePublished" datetime="2026-12-23T11:25:23+08:00">2026-12-23</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Software/" itemprop="url" rel="index"><span itemprop="name">软件</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><blockquote>
+<p><strong>TL;DR</strong>：本文记录了一种不修改微信 APK、不依赖第三方自动化 App 的方案——通过 ADB 抓取微信桌面快捷方式（Deep Shortcut）背后的真实 Intent（<code>com.tencent.mm.action.WX_SHORTCUT</code>），再用 <code>am start</code> 配合 Magisk <code>service.d</code> 开机脚本，实现设备重启后自动进入指定微信小程序。已在 RK3399 &#x2F; Android 12 &#x2F; SMDT Launcher 环境实测通过。</p>
+</blockquote>
+<h2 id="背景与需求"><a href="#背景与需求" class="headerlink" title="背景与需求"></a>背景与需求</h2><p>一台 RK3399 广告机（Android 12，已 Root，桌面为 SMDT Launcher），用作门店展示设备。桌面上有一个微信小程序的桌面快捷方式（名称：蝙蝠侠），需求是：</p>
+<blockquote>
+<p><strong>设备每次开机后，自动打开这个微信小程序，全程无需人工点击。</strong></p>
+</blockquote>
+<p>难点在于：微信小程序不是一个独立的 Android 应用，没有自己的包名和 Launcher Activity，标准的”开机自启应用”方案（填包名）对它无效。</p>
+<h2 id="解决思路总览"><a href="#解决思路总览" class="headerlink" title="解决思路总览"></a>解决思路总览</h2><p>整个方案分四步，每一步都可以独立验证：</p>
+<ol>
+<li>从桌面 Launcher 数据库中找到快捷方式条目，确认它是微信的 Deep Shortcut；</li>
+<li>用 <code>dumpsys shortcut</code> 挖出 Deep Shortcut 背后真正的 Intent 和 extras（含微信签发的 <code>digest</code> &#x2F; <code>token</code> 凭证）；</li>
+<li>用 <code>am start</code> 手动拉起验证，<strong>必须做冷启动测试</strong>（<code>force-stop</code> 微信后重试）；</li>
+<li>写入 Magisk <code>service.d</code> 开机脚本，实现开机自动执行。</li>
+</ol>
+<h2 id="第一步：确认快捷方式的本质"><a href="#第一步：确认快捷方式的本质" class="headerlink" title="第一步：确认快捷方式的本质"></a>第一步：确认快捷方式的本质</h2><p>设备已 Root，直接查 SMDT Launcher 的桌面数据库：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">adb shell <span class="string">&quot;sqlite3 -header -column /data/user/0/android.app.smdt.launcher/databases/launcher_smdt.db \&quot;SELECT * FROM favorites;\&quot;&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>找到”蝙蝠侠”那一行，关键信息如下：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">title = 蝙蝠侠</span><br><span class="line">intent = #Intent;action=android.intent.action.MAIN;</span><br><span class="line">         category=com.android.launcher3.DEEP_SHORTCUT;</span><br><span class="line">         launchFlags=0x10200000;</span><br><span class="line">         package=com.tencent.mm;</span><br><span class="line">         component=com.tencent.mm/.ui.LauncherUI;</span><br><span class="line">         S.shortcut_id=041061;end</span><br></pre></td></tr></table></figure>
+
+<p>结论：这个图标是<strong>微信发布的 Deep Shortcut</strong>（<code>shortcut_id=041061</code>），而不是普通应用。Deep Shortcut 的 Intent 只是给桌面框架（Launcher3 系）看的，真正拉起小程序的参数（小程序 appId、username 等）存在<strong>微信自己的快捷方式数据</strong>里，<code>am start</code> 无法直接执行它——这就是必须走第二步的原因。</p>
+<h2 id="第二步：挖出真实-Intent（dumpsys-shortcut）"><a href="#第二步：挖出真实-Intent（dumpsys-shortcut）" class="headerlink" title="第二步：挖出真实 Intent（dumpsys shortcut）"></a>第二步：挖出真实 Intent（dumpsys shortcut）</h2><p>Android 7.1+ 的 ShortcutService 保存了所有应用发布的快捷方式，包含完整的底层 Intent。直接 dump 微信的数据：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">adb shell dumpsys shortcut com.tencent.mm &gt; mm_shortcut.txt</span><br></pre></td></tr></table></figure>
+
+<p>在输出中搜索 <code>041061</code>，找到对应条目：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">ShortcutInfo &#123;id=&lt;shortcut-id&gt;, ...&#125;</span><br><span class="line">  packageName=com.tencent.mm</span><br><span class="line">  activity=ComponentInfo&#123;com.tencent.mm/com.tencent.mm.ui.LauncherUI&#125;</span><br><span class="line">  shortLabel=蝙蝠侠</span><br><span class="line">  intents=[Intent &#123; act=com.tencent.mm.action.WX_SHORTCUT flg=0x4000000 pkg=com.tencent.mm &#125;/</span><br><span class="line">           PersistableBundle[&#123;</span><br><span class="line">             ext_info=&lt;your_ext_info&gt;,</span><br><span class="line">             digest=&lt;your_digest&gt;,</span><br><span class="line">             id=&lt;your_id&gt;,</span><br><span class="line">             type=1,</span><br><span class="line">             token=&lt;your_token&gt;,</span><br><span class="line">             ext_info_1=0&#125;]]</span><br></pre></td></tr></table></figure>
+
+<p>真实 Intent 浮出水面：</p>
+<ul>
+<li><strong>action</strong>：<code>com.tencent.mm.action.WX_SHORTCUT</code>（微信内部的快捷方式入口 Activity 会处理它）</li>
+<li><strong>6 个 extras</strong>：<code>ext_info</code>、<code>digest</code>、<code>id</code>、<code>type</code>、<code>token</code>、<code>ext_info_1</code>，其中 <code>digest</code> 和 <code>token</code> 是微信签发该快捷方式时的校验凭证</li>
+</ul>
+<h2 id="第三步：手动验证-am-start（含关键的冷启动测试）"><a href="#第三步：手动验证-am-start（含关键的冷启动测试）" class="headerlink" title="第三步：手动验证 am start（含关键的冷启动测试）"></a>第三步：手动验证 am start（含关键的冷启动测试）</h2><p>先把 dump 出的参数组装成 <code>am start</code> 命令（单行，直接可跑）。文中 <code>&lt;your_ext_info&gt;</code>、<code>&lt;your_digest&gt;</code>、<code>&lt;your_id&gt;</code>、<code>&lt;your_token&gt;</code> 均为占位符，请替换为第二步 dump 出的真实值：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">adb shell am start -a com.tencent.mm.action.WX_SHORTCUT -p com.tencent.mm -f 0x14000000 \</span><br><span class="line">  --es ext_info <span class="string">&quot;&lt;your_ext_info&gt;&quot;</span> \</span><br><span class="line">  --es digest <span class="string">&quot;&lt;your_digest&gt;&quot;</span> \</span><br><span class="line">  --es <span class="built_in">id</span> <span class="string">&quot;&lt;your_id&gt;&quot;</span> \</span><br><span class="line">  --ei <span class="built_in">type</span> 1 \</span><br><span class="line">  --es token <span class="string">&quot;&lt;your_token&gt;&quot;</span> \</span><br><span class="line">  --ei ext_info_1 0</span><br></pre></td></tr></table></figure>
+
+<p>参数说明：</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-a com.tencent.mm.action.WX_SHORTCUT</code></td>
+<td>微信快捷方式入口的 action</td>
+</tr>
+<tr>
+<td><code>-p com.tencent.mm</code></td>
+<td>Intent 目标包名</td>
+</tr>
+<tr>
+<td><code>-f 0x14000000</code></td>
+<td><code>FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TOP</code>（0x10000000 + 0x04000000）</td>
+</tr>
+<tr>
+<td><code>--es / --ei</code></td>
+<td>对应 dump 出的 extras 字段，字符串用 es、整型用 ei</td>
+</tr>
+</tbody></table>
+<p><strong>关键测试：冷启动验证。</strong> 微信在后台运行时被拉起不算数——真实开机时微信进程并不存在，必须模拟：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">adb shell am force-stop com.tencent.mm</span><br><span class="line"><span class="comment"># 再次执行上面的 am start 命令</span></span><br></pre></td></tr></table></figure>
+
+<p>实测结果：微信进程被冷启动拉起，并直接进入”蝙蝠侠”小程序。这一步通过，方案即成立。如果冷启动失败但热启动成功，说明微信校验了调用方身份，备用方案是先 <code>am start -n com.tencent.mm/.ui.LauncherUI</code> 拉起微信主界面、等待数秒后再发 <code>WX_SHORTCUT</code> Intent（两段式启动）。</p>
+<h2 id="第四步：Magisk-service-d-开机自启脚本"><a href="#第四步：Magisk-service-d-开机自启脚本" class="headerlink" title="第四步：Magisk service.d 开机自启脚本"></a>第四步：Magisk service.d 开机自启脚本</h2><p>Magisk 的 <code>service.d</code> 目录下的脚本会在开机时以 Root 身份自动执行。最终脚本（已包含日志、网络等待、微信存活检测、失败重试）：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#!/system/bin/sh</span></span><br><span class="line">LOG=/data/local/tmp/start_miniapp.log</span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot;=== <span class="subst">$(date)</span> script start ===&quot;</span> &gt;&gt; <span class="variable">$LOG</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 1. 等系统启动完成</span></span><br><span class="line"><span class="keyword">while</span> [ <span class="string">&quot;<span class="subst">$(getprop sys.boot_completed)</span>&quot;</span> != <span class="string">&quot;1&quot;</span> ]; <span class="keyword">do</span> <span class="built_in">sleep</span> 2; <span class="keyword">done</span></span><br><span class="line"><span class="built_in">sleep</span> 20</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 等网络就绪（最多 60 秒，小程序加载依赖网络）</span></span><br><span class="line">n=0</span><br><span class="line"><span class="keyword">while</span> [ <span class="variable">$n</span> -lt 12 ]; <span class="keyword">do</span></span><br><span class="line">  ping -c 1 -W 3 www.qq.com &gt; /dev/null 2&gt;&amp;1 &amp;&amp; <span class="built_in">break</span></span><br><span class="line">  n=$((n+<span class="number">1</span>)); <span class="built_in">sleep</span> 5</span><br><span class="line"><span class="keyword">done</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 确保微信进程在运行（不在则先拉起主界面）</span></span><br><span class="line">pidof com.tencent.mm &gt; /dev/null 2&gt;&amp;1 || &#123;</span><br><span class="line">  am start -n com.tencent.mm/.ui.LauncherUI</span><br><span class="line">  <span class="built_in">sleep</span> 10</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 发送 WX_SHORTCUT Intent（最多重试 6 次）</span></span><br><span class="line"><span class="keyword">for</span> i <span class="keyword">in</span> 1 2 3 4 5 6; <span class="keyword">do</span></span><br><span class="line">  am start -a com.tencent.mm.action.WX_SHORTCUT -p com.tencent.mm -f 0x14000000 \</span><br><span class="line">    --es ext_info <span class="string">&quot;&lt;your_ext_info&gt;&quot;</span> \</span><br><span class="line">    --es digest <span class="string">&quot;&lt;your_digest&gt;&quot;</span> \</span><br><span class="line">    --es <span class="built_in">id</span> <span class="string">&quot;&lt;your_id&gt;&quot;</span> \</span><br><span class="line">    --ei <span class="built_in">type</span> 1 \</span><br><span class="line">    --es token <span class="string">&quot;&lt;your_token&gt;&quot;</span> \</span><br><span class="line">    --ei ext_info_1 0 &gt;&gt; <span class="variable">$LOG</span> 2&gt;&amp;1 &amp;&amp; <span class="built_in">break</span></span><br><span class="line">  <span class="built_in">sleep</span> 5</span><br><span class="line"><span class="keyword">done</span></span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot;=== <span class="subst">$(date)</span> script end ===&quot;</span> &gt;&gt; <span class="variable">$LOG</span></span><br></pre></td></tr></table></figure>
+
+<p>部署：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">adb push start_miniapp.sh /data/adb/service.d/start_miniapp.sh</span><br><span class="line">adb shell <span class="built_in">chmod</span> 755 /data/adb/service.d/start_miniapp.sh</span><br><span class="line">adb reboot</span><br></pre></td></tr></table></figure>
+
+<p>排查手段：脚本日志在 <code>/data/local/tmp/start_miniapp.log</code>；也可 <code>adb shell sh /data/adb/service.d/start_miniapp.sh</code> 手动执行对比验证。</p>
+<h2 id="踩坑记录与注意事项"><a href="#踩坑记录与注意事项" class="headerlink" title="踩坑记录与注意事项"></a>踩坑记录与注意事项</h2><ol>
+<li><strong><code>digest</code> &#x2F; <code>token</code> 会失效。</strong> 微信版本升级、退出重登、删除桌面快捷方式后重新添加，都会换发新凭证。失效后小程序拉不起来，需要重新 <code>dumpsys shortcut com.tencent.mm</code> 取新值。<strong>桌面上的快捷方式图标不要删。</strong></li>
+<li><strong>微信自启动白名单。</strong> 在系统设置里允许微信自启动&#x2F;后台运行，并关闭电池优化。虽然冷启动测试证明 Intent 能自行拉起微信进程，但白名单能显著降低首次初始化失败概率。</li>
+<li><strong>网络时机。</strong> 小程序页面加载依赖网络，脚本中务必先等待网络就绪再发 Intent，否则可能拉起成功但白屏。</li>
+<li><strong>Windows 下的 grep 陷阱。</strong> <code>adb shell logcat -d | grep xxx</code> 的管道是在 Windows 侧执行的，会报”grep 不是内部或外部命令”；正确写法是 <code>adb shell &quot;logcat -d | grep xxx&quot;</code>，让过滤在设备内完成。</li>
+<li><strong>Deep Shortcut 无法被 am start 直接执行。</strong> 桌面数据库里存的 Intent 只是占位符，真实参数在 ShortcutService 里，这是 <code>dumpsys shortcut</code> 必不可少的原因。</li>
+</ol>
+<h2 id="备选方案对比"><a href="#备选方案对比" class="headerlink" title="备选方案对比"></a>备选方案对比</h2><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>本文方案：WX_SHORTCUT Intent + 开机脚本</td>
+<td>无第三方依赖、无需联网凭证、验证简单</td>
+<td>凭证会随微信操作失效，需维护</td>
+</tr>
+<tr>
+<td>官方 URL Scheme（<code>weixin://dl/business/?ticket=...</code>）</td>
+<td>不依赖微信版本和 Intent 内部结构</td>
+<td>有有效期和生成次数限制，需定期更换</td>
+</tr>
+<tr>
+<td>自动化工具（Tasker &#x2F; MacroDroid）</td>
+<td>图形化配置</td>
+<td>需常驻后台，商用设备上稳定性差</td>
+</tr>
+<tr>
+<td>自写 APK 调 <code>LauncherApps.startShortcut()</code></td>
+<td>语义最正规</td>
+<td>需要当前桌面应用身份或 Home 角色，与 SMDT Launcher 冲突</td>
+</tr>
+</tbody></table>
+<p>对商用展示设备而言，本文方案是维护成本最低、最可控的选择。</p>
+<h2 id="FAQ"><a href="#FAQ" class="headerlink" title="FAQ"></a>FAQ</h2><p><strong>Q1: 为什么标准的”开机自启应用”设置对微信小程序无效？</strong><br>因为微信小程序不是独立 Android 应用，没有自己的 Launcher Activity，系统自启列表只能按包名拉起微信主界面，进不了指定小程序。</p>
+<p><strong>Q2: 除了 dumpsys shortcut，还有别的办法拿到真实 Intent 吗？</strong><br>有。点击桌面快捷方式的同时抓 logcat（<code>adb shell &quot;logcat -d | grep START&quot;</code>），<code>ActivityTaskManager</code> 会打出完整 Intent；但 dumpsys 方式可以离线反复查看，更推荐。</p>
+<p><strong>Q3: am start 提示权限错误或拉起失败怎么办？</strong><br>先确认设备已 Root 且在 <code>am start</code> 前微信已允许自启动。若热启动成功、冷启动失败，改用”两段式”：先 <code>am start -n com.tencent.mm/.ui.LauncherUI</code> 等 10 秒，再发 <code>WX_SHORTCUT</code> Intent。</p>
+<p><strong>Q4: 升级微信后开机不进小程序了，怎么修复？</strong><br>基本是 <code>digest</code>&#x2F;<code>token</code> 失效。重新执行 <code>adb shell dumpsys shortcut com.tencent.mm</code>，搜索小程序名称，把新的 6 个 extras 值替换进脚本，重启验证即可。</p>
+<p><strong>Q5: 非 Root 设备能用这个方案吗？</strong><br>不能完整使用。<code>dumpsys shortcut</code> 和 <code>service.d</code> 脚本都需要 Root；非 Root 设备只能考虑 Tasker 类工具 + 无障碍点击，稳定性差很多。</p>
+<h2 id="结语"><a href="#结语" class="headerlink" title="结语"></a>结语</h2><p>整个方案的核心是：<strong>微信桌面快捷方式 &#x3D; Deep Shortcut 占位 Intent + 藏在 ShortcutService 里的真实 Intent</strong>。抓住这一点，剩下的只是 <code>am start</code> 参数搬运和开机脚本的工程细节。同样的思路也适用于自动拉起微信小程序的”扫一扫”等任意 Deep Shortcut，只需要换 <code>shortcut_id</code> 重新 dump 即可。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/Android/" rel="tag"># Android</a>
+              <a href="/tags/WeChat-Mini-Program/" rel="tag"># WeChat Mini Program</a>
+              <a href="/tags/Auto-Launch-On-Boot/" rel="tag"># Auto Launch On Boot</a>
+              <a href="/tags/RK3399/" rel="tag"># RK3399</a>
+              <a href="/tags/ADB/" rel="tag"># ADB</a>
+              <a href="/tags/WX-SHORTCUT/" rel="tag"># WX_SHORTCUT</a>
+              <a href="/tags/Magisk/" rel="tag"># Magisk</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/Desktop-Motherboard-Power-On-Sequence-Summary.html" rel="prev" title="电脑主板维修上电时序总结">
+                  <i class="fa fa-angle-left"></i> 电脑主板维修上电时序总结
+                </a>
+            </div>
+            <div class="post-nav-item">
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">heiok.com</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/pisces/" rel="noopener" target="_blank">NexT.Pisces</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous"></script>
+<script src="/js/comments.js"></script><script src="/js/utils.js"></script><script src="/js/motion.js"></script><script src="/js/sidebar.js"></script><script src="/js/next-boot.js"></script>
+
+  
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.0/mermaid.min.js","integrity":"sha256-G8ouPAnw4zzMbnAenHnVz6h9XpKbNdOkrqTh7AadyHs="}}</script>
+  <script src="/js/third-party/tags/mermaid.js"></script>
+
+
+
+
+
+  
+
+
+
+
+
+</body>
+</html>
